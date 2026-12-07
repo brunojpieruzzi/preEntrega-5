@@ -1,0 +1,455 @@
+{
+  "generado": "2026-12-07T11:53:28-03:00",
+  "proveedor": "offline",
+  "modelo": "modelo-guionado",
+  "recursion_limit": 10,
+  "checkpointer": "AsyncSqliteSaver (data/checkpoints_offline.sqlite)",
+  "turnos": [
+    {
+      "turno": 1,
+      "thread_id": "sesion-cliente-102",
+      "usuario": "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total? Contame también qué incluía el último.",
+      "descripcion": "Multi-paso: buscar_pedidos + detalle_pedido en la misma pregunta",
+      "pasos": [
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "razonamiento",
+          "contenido": "Primero busco el resumen de pedidos del cliente 102."
+        },
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "accion",
+          "contenido": {
+            "herramienta": "buscar_pedidos",
+            "args": {
+              "cliente_id": 102
+            }
+          }
+        },
+        {
+          "paso": 2,
+          "nodo": "herramientas",
+          "tipo": "observacion",
+          "contenido": {
+            "herramienta": "buscar_pedidos",
+            "status": "success",
+            "resultado": {
+              "cliente_id": 102,
+              "cliente": "Martín Pérez",
+              "pedidos": 3,
+              "total": 14500,
+              "pedidos_ids": [
+                5001,
+                5007,
+                5012
+              ],
+              "primer_pedido_id": 5001,
+              "ultimo_pedido_id": 5012
+            }
+          }
+        },
+        {
+          "paso": 3,
+          "nodo": "agente",
+          "tipo": "razonamiento",
+          "contenido": "Tiene 3 pedidos y el último es el 5012; consulto su detalle."
+        },
+        {
+          "paso": 3,
+          "nodo": "agente",
+          "tipo": "accion",
+          "contenido": {
+            "herramienta": "detalle_pedido",
+            "args": {
+              "pedido_id": 5012
+            }
+          }
+        },
+        {
+          "paso": 4,
+          "nodo": "herramientas",
+          "tipo": "observacion",
+          "contenido": {
+            "herramienta": "detalle_pedido",
+            "status": "success",
+            "resultado": {
+              "pedido_id": 5012,
+              "cliente_id": 102,
+              "fecha": "2026-11-28",
+              "estado": "en_camino",
+              "items": [
+                {
+                  "producto": "Pad de escritorio",
+                  "cantidad": 1,
+                  "precio_unitario": 1500,
+                  "subtotal": 1500
+                },
+                {
+                  "producto": "Cable USB-C",
+                  "cantidad": 2,
+                  "precio_unitario": 1000,
+                  "subtotal": 2000
+                }
+              ],
+              "total": 3500
+            }
+          }
+        },
+        {
+          "paso": 5,
+          "nodo": "agente",
+          "tipo": "respuesta",
+          "contenido": "El cliente 102 (Martín Pérez) tuvo 3 pedidos por un total de $14.500. El último (#5012, del 28/11/2026) incluyó 1 pad de escritorio ($1.500) y 2 cables USB-C ($1.000 c/u), por $3.500."
+        }
+      ],
+      "respuesta": "El cliente 102 (Martín Pérez) tuvo 3 pedidos por un total de $14.500. El último (#5012, del 28/11/2026) incluyó 1 pad de escritorio ($1.500) y 2 cables USB-C ($1.000 c/u), por $3.500.",
+      "llamadas_herramientas_turno": 2,
+      "llamadas_herramientas_acumuladas_hilo": 2,
+      "mensajes_en_memoria": 6,
+      "error": null
+    },
+    {
+      "turno": 2,
+      "thread_id": "sesion-cliente-102",
+      "usuario": "¿Y el último ya llegó?",
+      "descripcion": "Memoria (mismo thread_id): 'el último' se resuelve con el contexto previo",
+      "pasos": [
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "respuesta",
+          "contenido": "Todavía no: el pedido #5012 figura en estado «en camino»."
+        }
+      ],
+      "respuesta": "Todavía no: el pedido #5012 figura en estado «en camino».",
+      "llamadas_herramientas_turno": 0,
+      "llamadas_herramientas_acumuladas_hilo": 2,
+      "mensajes_en_memoria": 8,
+      "error": null
+    },
+    {
+      "turno": 3,
+      "thread_id": "sesion-cliente-102",
+      "usuario": "¿Y qué compró en el primero?",
+      "descripcion": "Memoria + herramienta: usa el ID del primer pedido recordado",
+      "pasos": [
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "razonamiento",
+          "contenido": "El primer pedido del cliente 102 es el 5001; consulto el detalle."
+        },
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "accion",
+          "contenido": {
+            "herramienta": "detalle_pedido",
+            "args": {
+              "pedido_id": 5001
+            }
+          }
+        },
+        {
+          "paso": 2,
+          "nodo": "herramientas",
+          "tipo": "observacion",
+          "contenido": {
+            "herramienta": "detalle_pedido",
+            "status": "success",
+            "resultado": {
+              "pedido_id": 5001,
+              "cliente_id": 102,
+              "fecha": "2026-08-14",
+              "estado": "entregado",
+              "items": [
+                {
+                  "producto": "Teclado mecánico",
+                  "cantidad": 1,
+                  "precio_unitario": 6000,
+                  "subtotal": 6000
+                }
+              ],
+              "total": 6000
+            }
+          }
+        },
+        {
+          "paso": 3,
+          "nodo": "agente",
+          "tipo": "respuesta",
+          "contenido": "En el primer pedido (#5001, del 14/08/2026) compró 1 teclado mecánico por $6.000. Ese pedido ya fue entregado."
+        }
+      ],
+      "respuesta": "En el primer pedido (#5001, del 14/08/2026) compró 1 teclado mecánico por $6.000. Ese pedido ya fue entregado.",
+      "llamadas_herramientas_turno": 1,
+      "llamadas_herramientas_acumuladas_hilo": 3,
+      "mensajes_en_memoria": 12,
+      "error": null
+    },
+    {
+      "turno": 4,
+      "thread_id": "sesion-reintento",
+      "usuario": "Necesito el total gastado por Martín Perez, creo que es el cliente 999.",
+      "descripcion": "Ciclo de retorno: la herramienta devuelve error y el agente reintenta",
+      "pasos": [
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "razonamiento",
+          "contenido": "Pruebo con el ID que indicó el usuario."
+        },
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "accion",
+          "contenido": {
+            "herramienta": "buscar_pedidos",
+            "args": {
+              "cliente_id": 999
+            }
+          }
+        },
+        {
+          "paso": 2,
+          "nodo": "herramientas",
+          "tipo": "observacion",
+          "contenido": {
+            "herramienta": "buscar_pedidos",
+            "status": "success",
+            "resultado": {
+              "error": "El cliente con ID 999 no existe.",
+              "sugerencia": "Si el usuario mencionó un nombre, usá buscar_cliente; si no, pedile que confirme el ID."
+            }
+          }
+        },
+        {
+          "paso": 3,
+          "nodo": "agente",
+          "tipo": "razonamiento",
+          "contenido": "El ID 999 no existe; reintento buscando por nombre."
+        },
+        {
+          "paso": 3,
+          "nodo": "agente",
+          "tipo": "accion",
+          "contenido": {
+            "herramienta": "buscar_cliente",
+            "args": {
+              "nombre": "Martín Perez"
+            }
+          }
+        },
+        {
+          "paso": 4,
+          "nodo": "herramientas",
+          "tipo": "observacion",
+          "contenido": {
+            "herramienta": "buscar_cliente",
+            "status": "success",
+            "resultado": {
+              "cantidad": 1,
+              "coincidencias": [
+                {
+                  "cliente_id": 102,
+                  "nombre": "Martín Pérez"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "paso": 5,
+          "nodo": "agente",
+          "tipo": "razonamiento",
+          "contenido": "Encontré a Martín Pérez con ID 102; consulto sus pedidos."
+        },
+        {
+          "paso": 5,
+          "nodo": "agente",
+          "tipo": "accion",
+          "contenido": {
+            "herramienta": "buscar_pedidos",
+            "args": {
+              "cliente_id": 102
+            }
+          }
+        },
+        {
+          "paso": 6,
+          "nodo": "herramientas",
+          "tipo": "observacion",
+          "contenido": {
+            "herramienta": "buscar_pedidos",
+            "status": "success",
+            "resultado": {
+              "cliente_id": 102,
+              "cliente": "Martín Pérez",
+              "pedidos": 3,
+              "total": 14500,
+              "pedidos_ids": [
+                5001,
+                5007,
+                5012
+              ],
+              "primer_pedido_id": 5001,
+              "ultimo_pedido_id": 5012
+            }
+          }
+        },
+        {
+          "paso": 7,
+          "nodo": "agente",
+          "tipo": "respuesta",
+          "contenido": "El ID 999 no existe, pero encontré a Martín Pérez con el ID 102: gastó un total de $14.500 en 3 pedidos."
+        }
+      ],
+      "respuesta": "El ID 999 no existe, pero encontré a Martín Pérez con el ID 102: gastó un total de $14.500 en 3 pedidos.",
+      "llamadas_herramientas_turno": 3,
+      "llamadas_herramientas_acumuladas_hilo": 3,
+      "mensajes_en_memoria": 8,
+      "error": null
+    },
+    {
+      "turno": 5,
+      "thread_id": "sesion-ambigua",
+      "usuario": "¿Cuánto gastó la clienta Gómez?",
+      "descripcion": "Información incompleta: varias coincidencias → pide aclaración",
+      "pasos": [
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "razonamiento",
+          "contenido": "Busco clientes con apellido Gómez."
+        },
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "accion",
+          "contenido": {
+            "herramienta": "buscar_cliente",
+            "args": {
+              "nombre": "Gómez"
+            }
+          }
+        },
+        {
+          "paso": 2,
+          "nodo": "herramientas",
+          "tipo": "observacion",
+          "contenido": {
+            "herramienta": "buscar_cliente",
+            "status": "success",
+            "resultado": {
+              "cantidad": 2,
+              "coincidencias": [
+                {
+                  "cliente_id": 101,
+                  "nombre": "Laura Gómez"
+                },
+                {
+                  "cliente_id": 103,
+                  "nombre": "Sofía Gómez"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "paso": 3,
+          "nodo": "agente",
+          "tipo": "respuesta",
+          "contenido": "Hay dos clientas con apellido Gómez: Laura Gómez (ID 101) y Sofía Gómez (ID 103). ¿Cuál de las dos querés consultar?"
+        }
+      ],
+      "respuesta": "Hay dos clientas con apellido Gómez: Laura Gómez (ID 101) y Sofía Gómez (ID 103). ¿Cuál de las dos querés consultar?",
+      "llamadas_herramientas_turno": 1,
+      "llamadas_herramientas_acumuladas_hilo": 1,
+      "mensajes_en_memoria": 4,
+      "error": null
+    },
+    {
+      "turno": 6,
+      "thread_id": "sesion-ambigua",
+      "usuario": "Sofía.",
+      "descripcion": "Respuesta a la aclaración (mismo thread_id)",
+      "pasos": [
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "razonamiento",
+          "contenido": "El usuario eligió a Sofía Gómez (ID 103)."
+        },
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "accion",
+          "contenido": {
+            "herramienta": "buscar_pedidos",
+            "args": {
+              "cliente_id": 103
+            }
+          }
+        },
+        {
+          "paso": 2,
+          "nodo": "herramientas",
+          "tipo": "observacion",
+          "contenido": {
+            "herramienta": "buscar_pedidos",
+            "status": "success",
+            "resultado": {
+              "cliente_id": 103,
+              "cliente": "Sofía Gómez",
+              "pedidos": 2,
+              "total": 30000,
+              "pedidos_ids": [
+                5009,
+                5014
+              ],
+              "primer_pedido_id": 5009,
+              "ultimo_pedido_id": 5014
+            }
+          }
+        },
+        {
+          "paso": 3,
+          "nodo": "agente",
+          "tipo": "respuesta",
+          "contenido": "Sofía Gómez (ID 103) tiene 2 pedidos por un total de $30.000 (uno de ellos, el #5009 por $12.000, está cancelado)."
+        }
+      ],
+      "respuesta": "Sofía Gómez (ID 103) tiene 2 pedidos por un total de $30.000 (uno de ellos, el #5009 por $12.000, está cancelado).",
+      "llamadas_herramientas_turno": 1,
+      "llamadas_herramientas_acumuladas_hilo": 2,
+      "mensajes_en_memoria": 8,
+      "error": null
+    },
+    {
+      "turno": 7,
+      "thread_id": "sesion-nueva",
+      "usuario": "¿Y el último?",
+      "descripcion": "Thread nuevo sin contexto: no hay memoria compartida entre hilos",
+      "pasos": [
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "respuesta",
+          "contenido": "No tengo contexto previo en esta conversación. ¿De qué cliente querés consultar el último pedido? Pasame su ID o su nombre."
+        }
+      ],
+      "respuesta": "No tengo contexto previo en esta conversación. ¿De qué cliente querés consultar el último pedido? Pasame su ID o su nombre.",
+      "llamadas_herramientas_turno": 0,
+      "llamadas_herramientas_acumuladas_hilo": 0,
+      "mensajes_en_memoria": 2,
+      "error": null
+    }
+  ],
+  "verificacion_persistencia": {
+    "thread_id": "sesion-cliente-102",
+    "mensajes_recuperados_desde_sqlite": 12,
+    "llamadas_herramientas_acumuladas": 3
+  }
+}
