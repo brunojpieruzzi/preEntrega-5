@@ -22,7 +22,9 @@ def create_llm(settings: Settings) -> BaseChatModel:
                 raise RuntimeError("Falta ANTHROPIC_API_KEY (definila en .env).")
             from langchain_anthropic import ChatAnthropic
 
-            return ChatAnthropic(model=settings.model, temperature=0, max_tokens=1024)
+            # Sin temperature: los modelos Claude actuales rechazan valores no default (400).
+            # max_tokens holgado porque el razonamiento (thinking) también consume tokens.
+            return ChatAnthropic(model=settings.model, max_tokens=16000)
         case "openai":
             if not os.getenv("OPENAI_API_KEY"):
                 raise RuntimeError("Falta OPENAI_API_KEY (definila en .env).")
