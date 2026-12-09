@@ -113,8 +113,8 @@ def respuestas_guionadas() -> list[AIMessage]:
         _call("buscar_pedidos", {"cliente_id": 103}, "call_t6_a",
               "El usuario eligió a Sofía Gómez (ID 103)."),
         AIMessage(
-            "Sofía Gómez (ID 103) tiene 2 pedidos por un total de $30.000 "
-            "(uno de ellos, el #5009 por $12.000, está cancelado)."
+            "Sofía Gómez (ID 103) tiene 3 pedidos por un total de $125.000. Pagó $65.500, "
+            "debe $47.500 y hay $12.000 de un pedido cancelado."
         ),
         # Turno 7 (hilo nuevo sin contexto)
         AIMessage(

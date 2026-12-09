@@ -1,5 +1,6 @@
 """Punto de entrada.
 
+    python main.py                   # charla directa (solo las respuestas)
     python main.py demo              # corre el escenario completo y guarda la traza
     python main.py demo --offline    # idem, con modelo guionado (sin API key)
     python main.py chat --thread mi-sesion   # chat interactivo con memoria persistente
@@ -79,11 +80,11 @@ async def demo(settings: Settings) -> None:
     print(f"Traza guardada en {json_path} y {log_path}")
 
 
-async def chat(settings: Settings, thread_id: str) -> None:
+async def chat(settings: Settings, thread_id: str, ver_pasos: bool = True) -> None:
     llm = create_llm(settings)
     async with sqlite_checkpointer(settings.checkpoint_db) as checkpointer:
         graph = build_graph(llm, checkpointer, max_context_tokens=settings.max_context_tokens)
-        print(f"Chat con memoria · thread_id={thread_id} · escribí 'salir' para terminar.")
+        print("Escribí tu consulta ('salir' para terminar).")
         while True:
             try:
                 mensaje = (await asyncio.to_thread(input, "\nVos: ")).strip()
@@ -94,14 +95,17 @@ async def chat(settings: Settings, thread_id: str) -> None:
             if not mensaje:
                 continue
             traza = await run_turn(graph, thread_id, mensaje, settings.recursion_limit)
-            print(formatear_log(traza))
+            if ver_pasos:
+                print(formatear_log(traza))
+            else:
+                print(f"\nAgente: {traza.respuesta or traza.error}")
 
 
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Agente ReAct de pedidos con memoria")
-    sub = parser.add_subparsers(dest="modo", required=True)
+    sub = parser.add_subparsers(dest="modo")
     p_demo = sub.add_parser("demo", help="Corre el escenario y guarda la traza")
     p_demo.add_argument("--offline", action="store_true", help="Modelo guionado, sin API key")
     p_chat = sub.add_parser("chat", help="Chat interactivo")
@@ -112,8 +116,10 @@ def main() -> None:
     try:
         if args.modo == "demo":
             asyncio.run(demo(settings))
-        else:
+        elif args.modo == "chat":
             asyncio.run(chat(settings, args.thread))
+        else:  # sin argumentos: charla directa, solo respuestas
+            asyncio.run(chat(settings, "charla", ver_pasos=False))
     except RuntimeError as exc:
         sys.exit(f"Error: {exc}")
 

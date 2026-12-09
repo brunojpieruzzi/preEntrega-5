@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-07T11:53:28-03:00",
+  "generado": "2026-12-09T15:48:14-03:00",
   "proveedor": "offline",
   "modelo": "modelo-guionado",
   "recursion_limit": 10,
@@ -46,7 +46,13 @@
                 5012
               ],
               "primer_pedido_id": 5001,
-              "ultimo_pedido_id": 5012
+              "ultimo_pedido_id": 5012,
+              "total_pagado": 12500,
+              "saldo_pendiente": 2000,
+              "total_cancelado": 0,
+              "pedidos_con_saldo": [
+                5012
+              ]
             }
           }
         },
@@ -93,7 +99,12 @@
                   "subtotal": 2000
                 }
               ],
-              "total": 3500
+              "total": 3500,
+              "pagado": 1500,
+              "saldo_pendiente": 2000,
+              "medio_pago": "tarjeta_credito",
+              "vencimiento": "2026-12-28",
+              "vencido": false
             }
           }
         },
@@ -172,7 +183,12 @@
                   "subtotal": 6000
                 }
               ],
-              "total": 6000
+              "total": 6000,
+              "pagado": 6000,
+              "saldo_pendiente": 0,
+              "medio_pago": "tarjeta_debito",
+              "vencimiento": null,
+              "vencido": false
             }
           }
         },
@@ -295,7 +311,13 @@
                 5012
               ],
               "primer_pedido_id": 5001,
-              "ultimo_pedido_id": 5012
+              "ultimo_pedido_id": 5012,
+              "total_pagado": 12500,
+              "saldo_pendiente": 2000,
+              "total_cancelado": 0,
+              "pedidos_con_saldo": [
+                5012
+              ]
             }
           }
         },
@@ -403,14 +425,21 @@
             "resultado": {
               "cliente_id": 103,
               "cliente": "Sofía Gómez",
-              "pedidos": 2,
-              "total": 30000,
+              "pedidos": 3,
+              "total": 125000,
               "pedidos_ids": [
                 5009,
-                5014
+                5014,
+                5018
               ],
               "primer_pedido_id": 5009,
-              "ultimo_pedido_id": 5014
+              "ultimo_pedido_id": 5018,
+              "total_pagado": 65500,
+              "saldo_pendiente": 47500,
+              "total_cancelado": 12000,
+              "pedidos_con_saldo": [
+                5018
+              ]
             }
           }
         },
@@ -418,10 +447,10 @@
           "paso": 3,
           "nodo": "agente",
           "tipo": "respuesta",
-          "contenido": "Sofía Gómez (ID 103) tiene 2 pedidos por un total de $30.000 (uno de ellos, el #5009 por $12.000, está cancelado)."
+          "contenido": "Sofía Gómez (ID 103) tiene 3 pedidos por un total de $125.000. Pagó $65.500, debe $47.500 y hay $12.000 de un pedido cancelado."
         }
       ],
-      "respuesta": "Sofía Gómez (ID 103) tiene 2 pedidos por un total de $30.000 (uno de ellos, el #5009 por $12.000, está cancelado).",
+      "respuesta": "Sofía Gómez (ID 103) tiene 3 pedidos por un total de $125.000. Pagó $65.500, debe $47.500 y hay $12.000 de un pedido cancelado.",
       "llamadas_herramientas_turno": 1,
       "llamadas_herramientas_acumuladas_hilo": 2,
       "mensajes_en_memoria": 8,

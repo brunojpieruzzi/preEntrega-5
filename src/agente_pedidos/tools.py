@@ -61,6 +61,7 @@ async def buscar_pedidos(cliente_id: int) -> str:
     """Consulta el resumen de pedidos de UN cliente a partir de su ID numérico.
 
     Usala para responder cuántos pedidos tiene un cliente, cuánto gastó en total,
+    cuánto pagó o cuánto debe,
     o para obtener los IDs de sus pedidos (por ejemplo, el primero o el último).
     NO devuelve los productos: para eso usá luego `detalle_pedido` con el ID.
 
@@ -71,7 +72,9 @@ async def buscar_pedidos(cliente_id: int) -> str:
         JSON con "cliente_id", "cliente" (nombre), "pedidos" (cantidad), "total"
         (suma en pesos de todos los pedidos, incluidos cancelados),
         "pedidos_ids" (ordenados del más antiguo al más reciente),
-        "primer_pedido_id" y "ultimo_pedido_id".
+        "primer_pedido_id", "ultimo_pedido_id", "total_pagado", "saldo_pendiente"
+        (lo que debe), "total_cancelado" y "pedidos_con_saldo" (IDs impagos).
+        Se cumple: total = total_pagado + saldo_pendiente + total_cancelado.
         Si el cliente no existe devuelve "error" y una "sugerencia": en ese caso
         probá `buscar_cliente` si el usuario dio un nombre, o pedile que confirme el ID.
     """
@@ -95,6 +98,10 @@ async def buscar_pedidos(cliente_id: int) -> str:
             "pedidos_ids": ids,
             "primer_pedido_id": ids[0] if ids else None,
             "ultimo_pedido_id": ids[-1] if ids else None,
+            "total_pagado": sum(p.pagado for p in pedidos),
+            "saldo_pendiente": sum(p.saldo_pendiente for p in pedidos),
+            "total_cancelado": sum(p.total for p in pedidos if p.estado == "cancelado"),
+            "pedidos_con_saldo": [p.id for p in pedidos if p.saldo_pendiente > 0],
         }
     )
 
@@ -104,7 +111,8 @@ async def detalle_pedido(pedido_id: int) -> str:
     """Devuelve el detalle completo de UN pedido a partir de su ID numérico.
 
     Usala cuando el usuario pregunta qué productos incluía un pedido, su fecha,
-    su estado de envío (entregado, en_camino, cancelado) o su importe. Si no
+    su estado (entregado, en_camino, en_preparacion, cancelado), su importe, cómo
+    se pagó, cuánto falta pagar o cuándo vence. Si no
     conocés el ID del pedido, primero obtenelo con `buscar_pedidos`.
 
     Args:
@@ -112,8 +120,8 @@ async def detalle_pedido(pedido_id: int) -> str:
 
     Returns:
         JSON con "pedido_id", "cliente_id", "fecha" (AAAA-MM-DD), "estado",
-        "items" (lista de {"producto", "cantidad", "precio_unitario", "subtotal"})
-        y "total". Si el pedido no existe devuelve "error" y una "sugerencia".
+        "items" (lista de {"producto", "cantidad", "precio_unitario", "subtotal"}),
+        "total", "pagado", "saldo_pendiente", "medio_pago", "vencimiento" y "vencido". Si el pedido no existe devuelve "error" y una "sugerencia".
     """
     pedido = await db.obtener_pedido(pedido_id)
     if pedido is None:
@@ -139,8 +147,49 @@ async def detalle_pedido(pedido_id: int) -> str:
                 for i in pedido.items
             ],
             "total": pedido.total,
+            "pagado": pedido.pagado,
+            "saldo_pendiente": pedido.saldo_pendiente,
+            "medio_pago": pedido.medio_pago,
+            "vencimiento": pedido.vencimiento,
+            "vencido": pedido.vencido,
         }
     )
 
 
-TOOLS: list[BaseTool] = [buscar_cliente, buscar_pedidos, detalle_pedido]
+@tool
+async def listar_saldos_pendientes() -> str:
+    """Lista TODOS los pedidos impagos de TODOS los clientes.
+
+    Usala solo para preguntas generales sobre deudas, como "¿quién debe plata?",
+    "¿qué clientes tienen saldo pendiente?" o "¿hay pagos vencidos?". Para la
+    deuda de un cliente puntual usá `buscar_pedidos`.
+
+    Returns:
+        JSON con "total_adeudado" y "pedidos" (lista de {"pedido_id", "cliente_id",
+        "cliente", "saldo_pendiente", "vencimiento", "vencido"}).
+    """
+    pedidos = await db.obtener_pedidos_con_saldo()
+    return _json(
+        {
+            "total_adeudado": sum(p.saldo_pendiente for p in pedidos),
+            "pedidos": [
+                {
+                    "pedido_id": p.id,
+                    "cliente_id": p.cliente_id,
+                    "cliente": db.CLIENTES[p.cliente_id],
+                    "saldo_pendiente": p.saldo_pendiente,
+                    "vencimiento": p.vencimiento,
+                    "vencido": p.vencido,
+                }
+                for p in pedidos
+            ],
+        }
+    )
+
+
+TOOLS: list[BaseTool] = [
+    buscar_cliente,
+    buscar_pedidos,
+    detalle_pedido,
+    listar_saldos_pendientes,
+]

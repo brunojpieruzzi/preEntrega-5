@@ -1,13 +1,13 @@
-Traza ReAct · proveedor=offline · modelo=modelo-guionado · recursion_limit=10 · 2026-12-07T11:53:28-03:00
+Traza ReAct · proveedor=offline · modelo=modelo-guionado · recursion_limit=10 · 2026-12-09T15:48:14-03:00
 
 ── Turno 1: Multi-paso: buscar_pedidos + detalle_pedido en la misma pregunta
 [thread_id=sesion-cliente-102] Usuario: "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total? Contame también qué incluía el último."
   → El agente razona: Primero busco el resumen de pedidos del cliente 102.
   → El agente decide usar la herramienta: buscar_pedidos(cliente_id=102)
-  → La herramienta devuelve: {"cliente_id": 102, "cliente": "Martín Pérez", "pedidos": 3, "total": 14500, "pedidos_ids": [5001, 5007, 5012], "primer_pedido_id": 5001, "ultimo_pedido_id": 5012}
+  → La herramienta devuelve: {"cliente_id": 102, "cliente": "Martín Pérez", "pedidos": 3, "total": 14500, "pedidos_ids": [5001, 5007, 5012], "primer_pedido_id": 5001, "ultimo_pedido_id": 5012, "total_pagado": 12500, "saldo_pendiente": 2000, "total_cancelado": 0, "pedidos_con_saldo": [5012]}
   → El agente razona: Tiene 3 pedidos y el último es el 5012; consulto su detalle.
   → El agente decide usar la herramienta: detalle_pedido(pedido_id=5012)
-  → La herramienta devuelve: {"pedido_id": 5012, "cliente_id": 102, "fecha": "2026-11-28", "estado": "en_camino", "items": [{"producto": "Pad de escritorio", "cantidad": 1, "precio_unitario": 1500, "subtotal": 1500}, {"producto": "Cable USB-C", "cantidad": 2, "precio_unitario": 1000, "subtotal": 2000}], "total": 3500}
+  → La herramienta devuelve: {"pedido_id": 5012, "cliente_id": 102, "fecha": "2026-11-28", "estado": "en_camino", "items": [{"producto": "Pad de escritorio", "cantidad": 1, "precio_unitario": 1500, "subtotal": 1500}, {"producto": "Cable USB-C", "cantidad": 2, "precio_unitario": 1000, "subtotal": 2000}], "total": 3500, "pagado": 1500, "saldo_pendiente": 2000, "medio_pago": "tarjeta_credito", "vencimiento": "2026-12-28", "vencido": false}
   → El agente razona: no necesita más herramientas → responde.
   Respuesta: "El cliente 102 (Martín Pérez) tuvo 3 pedidos por un total de $14.500. El último (#5012, del 28/11/2026) incluyó 1 pad de escritorio ($1.500) y 2 cables USB-C ($1.000 c/u), por $3.500."
   (herramientas en este turno: 2 · acumuladas en el hilo: 2 · mensajes en memoria: 6)
@@ -22,7 +22,7 @@ Traza ReAct · proveedor=offline · modelo=modelo-guionado · recursion_limit=10
 [thread_id=sesion-cliente-102] Usuario: "¿Y qué compró en el primero?"
   → El agente razona: El primer pedido del cliente 102 es el 5001; consulto el detalle.
   → El agente decide usar la herramienta: detalle_pedido(pedido_id=5001)
-  → La herramienta devuelve: {"pedido_id": 5001, "cliente_id": 102, "fecha": "2026-08-14", "estado": "entregado", "items": [{"producto": "Teclado mecánico", "cantidad": 1, "precio_unitario": 6000, "subtotal": 6000}], "total": 6000}
+  → La herramienta devuelve: {"pedido_id": 5001, "cliente_id": 102, "fecha": "2026-08-14", "estado": "entregado", "items": [{"producto": "Teclado mecánico", "cantidad": 1, "precio_unitario": 6000, "subtotal": 6000}], "total": 6000, "pagado": 6000, "saldo_pendiente": 0, "medio_pago": "tarjeta_debito", "vencimiento": null, "vencido": false}
   → El agente razona: no necesita más herramientas → responde.
   Respuesta: "En el primer pedido (#5001, del 14/08/2026) compró 1 teclado mecánico por $6.000. Ese pedido ya fue entregado."
   (herramientas en este turno: 1 · acumuladas en el hilo: 3 · mensajes en memoria: 12)
@@ -37,7 +37,7 @@ Traza ReAct · proveedor=offline · modelo=modelo-guionado · recursion_limit=10
   → La herramienta devuelve: {"cantidad": 1, "coincidencias": [{"cliente_id": 102, "nombre": "Martín Pérez"}]}
   → El agente razona: Encontré a Martín Pérez con ID 102; consulto sus pedidos.
   → El agente decide usar la herramienta: buscar_pedidos(cliente_id=102)
-  → La herramienta devuelve: {"cliente_id": 102, "cliente": "Martín Pérez", "pedidos": 3, "total": 14500, "pedidos_ids": [5001, 5007, 5012], "primer_pedido_id": 5001, "ultimo_pedido_id": 5012}
+  → La herramienta devuelve: {"cliente_id": 102, "cliente": "Martín Pérez", "pedidos": 3, "total": 14500, "pedidos_ids": [5001, 5007, 5012], "primer_pedido_id": 5001, "ultimo_pedido_id": 5012, "total_pagado": 12500, "saldo_pendiente": 2000, "total_cancelado": 0, "pedidos_con_saldo": [5012]}
   → El agente razona: no necesita más herramientas → responde.
   Respuesta: "El ID 999 no existe, pero encontré a Martín Pérez con el ID 102: gastó un total de $14.500 en 3 pedidos."
   (herramientas en este turno: 3 · acumuladas en el hilo: 3 · mensajes en memoria: 8)
@@ -55,9 +55,9 @@ Traza ReAct · proveedor=offline · modelo=modelo-guionado · recursion_limit=10
 [thread_id=sesion-ambigua] Usuario: "Sofía."
   → El agente razona: El usuario eligió a Sofía Gómez (ID 103).
   → El agente decide usar la herramienta: buscar_pedidos(cliente_id=103)
-  → La herramienta devuelve: {"cliente_id": 103, "cliente": "Sofía Gómez", "pedidos": 2, "total": 30000, "pedidos_ids": [5009, 5014], "primer_pedido_id": 5009, "ultimo_pedido_id": 5014}
+  → La herramienta devuelve: {"cliente_id": 103, "cliente": "Sofía Gómez", "pedidos": 3, "total": 125000, "pedidos_ids": [5009, 5014, 5018], "primer_pedido_id": 5009, "ultimo_pedido_id": 5018, "total_pagado": 65500, "saldo_pendiente": 47500, "total_cancelado": 12000, "pedidos_con_saldo": [5018]}
   → El agente razona: no necesita más herramientas → responde.
-  Respuesta: "Sofía Gómez (ID 103) tiene 2 pedidos por un total de $30.000 (uno de ellos, el #5009 por $12.000, está cancelado)."
+  Respuesta: "Sofía Gómez (ID 103) tiene 3 pedidos por un total de $125.000. Pagó $65.500, debe $47.500 y hay $12.000 de un pedido cancelado."
   (herramientas en este turno: 1 · acumuladas en el hilo: 2 · mensajes en memoria: 8)
 
 ── Turno 7: Thread nuevo sin contexto: no hay memoria compartida entre hilos

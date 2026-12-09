@@ -19,8 +19,8 @@ START ──► agente ──(tools_condition)──► herramientas (ToolNode)
 
 | Pieza | Archivo | Detalle |
 |---|---|---|
-| Herramientas (`@tool`) | [src/agente_pedidos/tools.py](src/agente_pedidos/tools.py) | `buscar_cliente`, `buscar_pedidos`, `detalle_pedido`, asíncronas, con docstrings detallados (cuándo usarlas, qué devuelven, qué hacer ante error). |
-| Base simulada | [src/agente_pedidos/db.py](src/agente_pedidos/db.py) | Clientes y pedidos en memoria con latencia simulada. |
+| Herramientas (`@tool`) | [src/agente_pedidos/tools.py](src/agente_pedidos/tools.py) | `buscar_cliente`, `buscar_pedidos`, `detalle_pedido`, `listar_saldos_pendientes`, asíncronas, con docstrings detallados (cuándo usarlas, qué devuelven, qué hacer ante error). |
+| Base simulada | [src/agente_pedidos/db.py](src/agente_pedidos/db.py) | Clientes, pedidos, pagos y saldos pendientes en memoria, con latencia simulada. |
 | Estado | [src/agente_pedidos/state.py](src/agente_pedidos/state.py) | `AgentState(MessagesState)`: `messages` (reducer `add_messages`) + `llamadas_herramientas` (reducer `operator.add`). |
 | Grafo | [src/agente_pedidos/graph.py](src/agente_pedidos/graph.py) | `StateGraph`, nodo `agente` (LLM + `bind_tools`), nodo `herramientas` (`ToolNode`), arista condicional `tools_condition`, recorte de contexto con `trim_messages`. |
 | Persistencia | [src/agente_pedidos/graph.py](src/agente_pedidos/graph.py) | `AsyncSqliteSaver` (variante asíncrona de `SqliteSaver`, del paquete `langgraph-checkpoint-sqlite`) en `data/checkpoints.sqlite`. |
@@ -59,19 +59,60 @@ Editá `.env` y completá `ANTHROPIC_API_KEY` (o poné `LLM_PROVIDER=openai` y `
 
 ## Uso
 
+Todos los comandos se ejecutan **desde la carpeta del proyecto** y con el entorno virtual activado
+(`.venv\Scripts\activate`). Sin activarlo, reemplazá `python` por `.venv\Scripts\python`.
+
+### Charla directa (lo más simple)
+
 ```powershell
-# Escenario completo con el LLM real → genera traces/traza_ejemplo.json y .log
-python main.py demo
-
-# Mismo escenario sin API key (modelo guionado; grafo, herramientas y SQLite reales)
-python main.py demo --offline
-
-# Chat interactivo; la memoria persiste entre ejecuciones para el mismo thread_id
-python main.py chat --thread cliente-102
-
-# Tests (no requieren API key)
-python -m pytest
+python main.py
 ```
+
+Escribís tu consulta, apretás Enter y ves **solo la respuesta**. Para terminar, `salir`.
+La conversación se recuerda la próxima vez que entres.
+
+### Qué hace cada comando
+
+| Comando | Para qué sirve | Qué muestra | ¿Usa API key? |
+|---|---|---|---|
+| `python main.py` | Charlar con el agente | Solo las respuestas | Sí (consume crédito) |
+| `python main.py chat --thread nombre` | Charlar viendo cómo razona | Herramientas usadas, resultados y respuesta | Sí (consume crédito) |
+| `python main.py demo` | Correr las 7 preguntas fijas y guardar la traza | Traza completa; genera `traces/traza_ejemplo.*` | Sí (consume crédito) |
+| `python main.py demo --offline` | Lo mismo con respuestas guionadas | Traza; genera `traces/traza_ejemplo_offline.*` | No |
+| `python -m pytest` | Verificar que el código funciona | Resultado de los tests | No |
+
+### Memoria de las conversaciones
+
+- Cada conversación tiene un nombre (`thread_id`). Con el mismo nombre el agente recuerda lo anterior;
+  con uno nuevo (`--thread otro`) empieza de cero. La charla directa usa siempre `charla`.
+- Se guarda en `data/checkpoints.sqlite`.
+- **Atención:** `python main.py demo` borra ese archivo antes de empezar, así que se pierden las
+  conversaciones guardadas. `demo --offline` usa otro archivo y no las toca.
+
+### Datos que puede consultar
+
+Son datos simulados, definidos en [db.py](src/agente_pedidos/db.py). Montos en pesos.
+
+| Cliente | ID | Pedidos | Total | Pagado | Debe | Cancelado |
+|---|---|---|---|---|---|---|
+| Laura Gómez | 101 | 5003, 5016, 5021 | $223.000 | $180.000 | $43.000 | — |
+| Martín Pérez | 102 | 5001, 5007, 5012 | $14.500 | $12.500 | $2.000 | — |
+| Sofía Gómez | 103 | 5009, 5014, 5018 | $125.000 | $65.500 | $47.500 | $12.000 |
+| Diego Ruiz | 104 | 5010, 5019 | $175.000 | $105.000 | $70.000 | — |
+
+El total incluye los pedidos cancelados, que no generan deuda.
+
+Preguntas de ejemplo: «¿Cuántos pedidos tuvo el cliente 102?», «¿Y el último?», «¿Quiénes deben
+plata?», «¿Hay pagos vencidos?», «¿Cuánto debe Sofía?».
+
+### Problemas frecuentes
+
+| Mensaje o síntoma | Solución |
+|---|---|
+| `El sistema no puede encontrar la ruta especificada` | No estás en la carpeta del proyecto: entrá con `cd`. |
+| `Falta ANTHROPIC_API_KEY` | Completá la clave en `.env`. |
+| `No module named 'agente_pedidos'` | Falta `pip install -e .`, o no está activado el entorno virtual. |
+| El agente arrastra respuestas viejas | Usá un `--thread` nuevo. |
 
 ## Traza de ejecución
 
@@ -80,7 +121,7 @@ memoria dentro del mismo `thread_id` («¿y el último?»), reintento tras un er
 pedido de aclaración ante datos ambiguos y un hilo nuevo sin contexto.
 
 - [traces/traza_ejemplo_offline.json](traces/traza_ejemplo_offline.json) / [.log](traces/traza_ejemplo_offline.log): generada con `--offline`.
-- [traces/traza_ejemplo.json](traces/traza_ejemplo.json) / [.log](traces/traza_ejemplo.log): ejecución real con `claude-sonnet-5-5` (se regenera con `python main.py demo`).
+- [traces/traza_ejemplo.json](traces/traza_ejemplo.json) / [.log](traces/traza_ejemplo.log): ejecución real con `claude-sonnet-5-5` (se regenera con `python main.py demo`). Se generó con un conjunto de datos anterior, más chico: los importes y herramientas de hoy pueden diferir.
 
 Extracto (turnos 1 y 2, mismo `thread_id`):
 
@@ -100,7 +141,7 @@ Extracto (turnos 1 y 2, mismo `thread_id`):
 ## Estructura
 
 ```
-├── main.py                     # CLI: demo / chat
+├── main.py                     # CLI: charla directa / chat / demo
 ├── src/agente_pedidos/         # paquete del agente
 ├── tests/test_agent.py         # tests con modelo guionado
 ├── traces/                     # trazas ReAct (.json y .log)

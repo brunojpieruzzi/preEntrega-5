@@ -12,7 +12,12 @@ from langgraph.errors import GraphRecursionError
 from agente_pedidos.graph import build_graph, sqlite_checkpointer
 from agente_pedidos.llm import ScriptedChatModel
 from agente_pedidos.state import AgentState
-from agente_pedidos.tools import buscar_cliente, buscar_pedidos, detalle_pedido
+from agente_pedidos.tools import (
+    buscar_cliente,
+    buscar_pedidos,
+    detalle_pedido,
+    listar_saldos_pendientes,
+)
 from agente_pedidos.trace import run_turn
 
 
@@ -44,6 +49,16 @@ async def test_buscar_cliente_ignora_acentos_y_detecta_ambiguedad() -> None:
 async def test_detalle_pedido() -> None:
     data = json.loads(await detalle_pedido.ainvoke({"pedido_id": 5012}))
     assert data["estado"] == "en_camino" and data["total"] == 3500
+
+
+async def test_saldos_pendientes_cuadran() -> None:
+    for cliente_id in (101, 102, 103, 104):
+        d = json.loads(await buscar_pedidos.ainvoke({"cliente_id": cliente_id}))
+        assert d["pedidos"] >= 2
+        assert d["total"] == d["total_pagado"] + d["saldo_pendiente"] + d["total_cancelado"]
+    todos = json.loads(await listar_saldos_pendientes.ainvoke({}))
+    assert todos["total_adeudado"] == sum(p["saldo_pendiente"] for p in todos["pedidos"])
+    assert 5009 not in [p["pedido_id"] for p in todos["pedidos"]]  # cancelado no debe
 
 
 def test_estado_hereda_de_messages_state() -> None:
