@@ -80,7 +80,7 @@ memoria dentro del mismo `thread_id` («¿y el último?»), reintento tras un er
 pedido de aclaración ante datos ambiguos y un hilo nuevo sin contexto.
 
 - [traces/traza_ejemplo_offline.json](traces/traza_ejemplo_offline.json) / [.log](traces/traza_ejemplo_offline.log): generada con `--offline`.
-- `traces/traza_ejemplo.json` / `.log`: se generan con `python main.py demo` usando el LLM real.
+- [traces/traza_ejemplo.json](traces/traza_ejemplo.json) / [.log](traces/traza_ejemplo.log): ejecución real con `claude-sonnet-5-5` (se regenera con `python main.py demo`).
 
 Extracto (turnos 1 y 2, mismo `thread_id`):
 
