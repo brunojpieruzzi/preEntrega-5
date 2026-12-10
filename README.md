@@ -1,4 +1,4 @@
-﻿# Pre-entrega 5 · Agente de razonamiento cíclico con memoria persistente
+# Pre-entrega 5 · Agente de razonamiento cíclico con memoria persistente
 
 Agente ReAct construido con **LangGraph** que responde consultas sobre clientes y pedidos de
 una tienda. El LLM decide por sí mismo qué herramienta usar (sin rutas `if/else`), encadena
@@ -80,6 +80,33 @@ La conversación se recuerda la próxima vez que entres.
 | `python main.py demo` | Correr las 7 preguntas fijas y guardar la traza | Traza completa; genera `traces/traza_ejemplo.*` | Sí (consume crédito) |
 | `python main.py demo --offline` | Lo mismo con respuestas guionadas | Traza; genera `traces/traza_ejemplo_offline.*` | No |
 | `python -m pytest` | Verificar que el código funciona | Resultado de los tests | No |
+
+### Un `thread_id` automático por sesión (prototipo)
+
+En el chat, `--nueva` genera un identificador y muestra cómo retomarlo:
+
+```powershell
+python main.py chat --nueva
+```
+
+[api.py](api.py) hace lo mismo por HTTP: cada `POST /sesiones` crea un `thread_id` aleatorio y lo
+asocia al usuario ([sesiones.py](src/agente_pedidos/sesiones.py), guardado en `data/sesiones.sqlite`).
+Un usuario no puede usar la sesión de otro.
+
+```powershell
+uvicorn api:app
+```
+
+Con el servidor corriendo, abrí http://127.0.0.1:8000/docs para probarlo desde el navegador.
+
+| Método y ruta | Qué hace |
+|---|---|
+| `POST /sesiones` | Crea una sesión y devuelve su `thread_id` |
+| `GET /sesiones` | Lista las sesiones del usuario |
+| `POST /sesiones/{thread_id}/mensajes` | Envía `{"mensaje": "..."}` y devuelve la respuesta |
+
+**Limitaciones:** el usuario va en el header `X-Usuario`, que **no es autenticación**; no hay que
+exponerlo a internet así. El candado por sesión sirve para un solo proceso, y las sesiones no vencen.
 
 ### Memoria de las conversaciones
 

@@ -5,6 +5,10 @@ langchain-anthropic>=1.0
 langchain-openai>=1.0
 aiosqlite>=0.20
 python-dotenv>=1.0
+# API de sesiones (api.py)
+fastapi>=0.115
+uvicorn>=0.30
 # desarrollo / tests
+httpx>=0.27
 pytest>=8
 pytest-asyncio>=0.24
